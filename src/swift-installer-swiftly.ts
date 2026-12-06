@@ -41,7 +41,29 @@ export class Swiftly extends SwiftInstaller {
 
       const __installDependencies = async (): Promise<void> => {
         if (!osIsDarwin) {
-          await aptInstall("bash", "tar", "libcurl4-openssl-dev");
+          await aptInstall(
+            "bash",
+            "binutils",
+            "binutils-gold",
+            "git",
+            "gnupg2",
+            "libc6-dev",
+            "libcurl4-openssl-dev",
+            "libedit2",
+            "libgcc-15-dev",
+            "libpython3-dev",
+            "libsqlite3-0",
+            "libstdc++-15-dev",
+            "libxml2-dev",
+            "libncurses-dev",
+            "libz3-dev",
+            "pkg-config",
+            "tar",
+            "tzdata",
+            "unzip",
+            "zip",
+            "zlib1g-dev",
+          );
         }
       };
 
