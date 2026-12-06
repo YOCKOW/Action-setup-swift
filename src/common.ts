@@ -460,30 +460,38 @@ export async function download(url: URL, path: string, maxRedirectCount: number 
 }
 
 
-export const aptInstall: (...packages: string[]) => Promise<void> = (() => {
+export const aptUpdate: (force?: boolean) => Promise<void> = (() => {
   let updated = false;
-  return async (...packages: string[]): Promise<void> => {
+  return async (force?: boolean): Promise<void> => {
     if (osIsDarwin) {
       throw new Error("Called on Darwin?!");
     }
 
+    const forceUpdate: boolean = (isBoolean(force)) ? force : false;
     await navigator.locks.request("apt-get update", async () => {
-      if (updated) {
+      if (!forceUpdate && updated) {
         return;
       }
       await exec("sudo apt-get", ["update"]);
       updated = true;
     });
-
-    await exec(
-      `Install ${packages.join(', ')}`,
-      "sudo apt-get",
-      [
-        "install",
-        "-y",
-        "--no-install-recommends",
-        ...packages,
-      ]
-    );
   };
 })();
+
+export const aptInstall = async (...packages: string[]): Promise<void> => {
+  if (osIsDarwin) {
+    throw new Error("Called on Darwin?!");
+  }
+
+  await aptUpdate();
+  await exec(
+    `Install ${packages.join(', ')}`,
+    "sudo apt-get",
+    [
+      "install",
+      "-y",
+      "--no-install-recommends",
+      ...packages,
+    ]
+  );
+};
