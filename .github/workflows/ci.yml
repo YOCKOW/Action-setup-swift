@@ -16,15 +16,15 @@ jobs:
     strategy:
       matrix:
         os:
-          - ubuntu-latest
+          - ubuntu-26.04
           - macOS-26
           - xcode-27
         swift-installer:
           - swiftenv
           - swiftly
         swift-version:
-          - "6.4.1"
-          - DEVELOPMENT-SNAPSHOT-2026-10-17-a
+          - "6.4.3"
+          - DEVELOPMENT-SNAPSHOT-2026-12-01-a
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7

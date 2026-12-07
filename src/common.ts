@@ -459,22 +459,58 @@ export async function download(url: URL, path: string, maxRedirectCount: number 
   await info(`File has been downloaded from ${finalDestination.toString()}`, "✅");
 }
 
+export const ubuntuReleaseNumber: () => Promise<string | undefined> = (() => {
+  let releaseNumber: string | undefined = void 0;
+  return async (): Promise<string | undefined> => {
+    if (isString(releaseNumber)) {
+      return releaseNumber;
+    }
 
-export const aptInstall: (...packages: string[]) => Promise<void> = (() => {
+    if (osIsDarwin) {
+      return void 0;
+    }
+
+    const idResult = await exec('lsb_release', ['-i', '-s']);
+    if (idResult.stdout != 'Ubuntu') {
+      return void 0;
+    }
+
+    const releaseNumberResult = await exec('lsb_release', ['-r', '-s']);
+    if (releaseNumberResult.exitStatus != 0) {
+      return void 0;
+    }
+    releaseNumber = releaseNumberResult.stdout;
+    return releaseNumber;
+  };
+})();
+
+
+export const aptUpdate: (force?: boolean) => Promise<void> = (() => {
   let updated = false;
-  return async (...packages: string[]): Promise<void> => {
+  return async (force?: boolean): Promise<void> => {
     if (osIsDarwin) {
       throw new Error("Called on Darwin?!");
     }
 
+    const forceUpdate: boolean = (isBoolean(force)) ? force : false;
     await navigator.locks.request("apt-get update", async () => {
-      if (updated) {
+      if (!forceUpdate && updated) {
         return;
       }
       await exec("sudo apt-get", ["update"]);
       updated = true;
     });
+  };
+})();
 
+export const aptInstall = async (...packages: string[]): Promise<void> => {
+  if (osIsDarwin) {
+    throw new Error("Called on Darwin?!");
+  }
+
+  await aptUpdate();
+
+  await navigator.locks.request("apt-get install", async () => {
     await exec(
       `Install ${packages.join(', ')}`,
       "sudo apt-get",
@@ -485,5 +521,5 @@ export const aptInstall: (...packages: string[]) => Promise<void> = (() => {
         ...packages,
       ]
     );
-  };
-})();
+  });
+};
