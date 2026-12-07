@@ -5,7 +5,7 @@
      See "LICENSE.txt" for more information.
  ************************************************************************************************ */
 
-import * as common from "./common";
+import * as common from "./common.js";
 
 const swiftDependencies: {[key: string]: { [key: string]: string[] }} = {
   // Reference: https://www.swift.org/install/linux/tarball/
