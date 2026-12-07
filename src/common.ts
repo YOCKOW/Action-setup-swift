@@ -459,6 +459,31 @@ export async function download(url: URL, path: string, maxRedirectCount: number 
   await info(`File has been downloaded from ${finalDestination.toString()}`, "✅");
 }
 
+export const ubuntuReleaseNumber: () => Promise<string | undefined> = (() => {
+  let releaseNumber: string | undefined = void 0;
+  return async (): Promise<string | undefined> => {
+    if (isString(releaseNumber)) {
+      return releaseNumber;
+    }
+
+    if (osIsDarwin) {
+      return void 0;
+    }
+
+    const idResult = await exec('lsb_release', ['-i', '-s']);
+    if (idResult.stdout != 'Ubuntu') {
+      return void 0;
+    }
+
+    const releaseNumberResult = await exec('lsb_release', ['-r', '-s']);
+    if (releaseNumberResult.exitStatus != 0) {
+      return void 0;
+    }
+    releaseNumber = releaseNumberResult.stdout;
+    return releaseNumber;
+  };
+})();
+
 
 export const aptUpdate: (force?: boolean) => Promise<void> = (() => {
   let updated = false;
@@ -484,14 +509,17 @@ export const aptInstall = async (...packages: string[]): Promise<void> => {
   }
 
   await aptUpdate();
-  await exec(
-    `Install ${packages.join(', ')}`,
-    "sudo apt-get",
-    [
-      "install",
-      "-y",
-      "--no-install-recommends",
-      ...packages,
-    ]
-  );
+
+  await navigator.locks.request("apt-get install", async () => {
+    await exec(
+      `Install ${packages.join(', ')}`,
+      "sudo apt-get",
+      [
+        "install",
+        "-y",
+        "--no-install-recommends",
+        ...packages,
+      ]
+    );
+  });
 };
